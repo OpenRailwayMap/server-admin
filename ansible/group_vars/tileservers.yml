@@ -153,10 +153,6 @@ apache:
 
                 # Tile scraping 2021-12-28
                 Require not ip 5.166.235.3
-
-        ## Samsung Smart TV, see below
-        #        Require not ip 185.109.16.136
-        #        Require not ip 185.109.16.135
             </RequireAll>
         </Location>
 
@@ -173,63 +169,6 @@ apache:
 
         # Lacking attribution and high traffic
         RewriteCond "%{HTTP_USER_AGENT}" "railon.vonatDroid" [OR]
-        # 50k to 200k tile requets per day but website is not public (looks like for-charge service)
-        # Responding with HTTP status 429 for about 5 days did not make this client to go away.
-        RewriteCond "%{HTTP_REFERER}" "//rastreobusmen\.geovoy\.com/" [OR]
-        # 62k tile requets in 13 hours but website is not public (looks like for-charge service)
-        RewriteCond "%{HTTP_REFERER}" "os\.innofreight\.com" [OR]
-        # more than 20k tile requets per day, website is not public
-        # Responding with HTTP status 429 for multiple weeks did not make this client to go away.
-        RewriteCond "%{HTTP_REFERER}" "//live1.trackandsnap.com/" [OR]
-        RewriteCond "%{HTTP_REFERER}" "//utysmpo\.uzgps.uz/?" [OR]
-        # More than 20k tile requets per day but website is not public (looks like for-charge service)
-        RewriteCond "%{HTTP_REFERER}" "//(www\.)?geliospro\.com/" [OR]
-        # More than 60k tile requets per day but website is commercial (but open to public)
-        RewriteCond "%{HTTP_REFERER}" "//www.flatlooker.com/?" [OR]
-        # More than 20k tile requets per day but website is not public (looks like for-charge service)
-        RewriteCond "%{HTTP_REFERER}" "//gps.sharpsoftco.com/?" [OR]
-        # More than 10k tile requets per day but website is not public (looks like for-charge service)
-        RewriteCond "%{HTTP_REFERER}" "//servidormapa.com/?" [OR]
-        RewriteCond "%{HTTP_REFERER}" "//gps\.teambyte\.al/" [OR]
-        # More than 20k tile requets per day but website is not public (looks like for-charge service)
-        RewriteCond "%{HTTP_REFERER}" "//libellule\.sudcontractors\.com/?" [OR]
-        RewriteCond "%{HTTP_REFERER}" "//sc-libellule\.com/?" [OR]
-        # More than 70k tile requets, commercial asset tracking
-        RewriteCond "%{HTTP_REFERER}" "//glogist.ru/?" [OR]
-        # Lacking attribution and more than 10k tile requests per day
-        RewriteCond "%{HTTP_REFERER}" "//[a-z0-9]+\.vicc\.wang/?" [OR]
-        # Non-public live tracking (Traccar instance), 30k requests/day. 395k requests/day after changing response to HTTP 429.
-        RewriteCond "%{HTTP_REFERER}" "//(www\.)?golivetrack\.com/" [OR]
-        # Non-public, 17k requests/day, HTTP 429 since 2024-10
-        RewriteCond "%{HTTP_REFERER}" "//greencargo\.outsystemsenterprise\.com/" [OR]
-        # Non-public live tracking, 24k requests/day, HTTP 429 without effect
-        RewriteCond "%{HTTP_REFERER}" "//track\.gpsdome\.net/" [OR]
-        # More than 20k requests/day, hostname cannot be resolved, HTTP 429 since 2025-02-20
-        RewriteCond "%{HTTP_REFERER}" "//vt\.kcvtp\.azds\.ns\.nl/" [OR]
-        # 15k requests per 16 hours, non-public tracking, HTTP 429 since 2025-02-20
-        RewriteCond "%{HTTP_REFERER}" "//gps\.almaks\.rs/" [OR]
-        # 18k requests per 16 hours, non-public tracking, HTTP 429 since 2025-02-20
-        RewriteCond "%{HTTP_REFERER}" "trackerworldwide\.com/" [OR]
-        # More than 10k tile requets per day but website is not public (looks like for-charge service), HTTP 429 since 2024-04-23
-        RewriteCond "%{HTTP_REFERER}" "//www\.transferoviarcalatori\.ro/?" [OR]
-        # Non-public live tracking, 17k requests/day, HTTP 429 since 2024-10-17
-        RewriteCond "%{HTTP_REFERER}" "//plataforma\.mundialgps\.com/" [OR]
-        # 15k requests per 16 hours, non-public tracking
-        RewriteCond "%{HTTP_REFERER}" "//gps\.seccom\.ba/" [OR]
-        # HTTP 429 since 2025-05-30, still more than 50k req/day
-        RewriteCond "%{HTTP_REFERER}" "//forkagro.com/" [OR]
-        # HTTP 429 since 2025-02 but still >100k accesses per day, various referrers *.rds.stadlerrail.*, service not available to the public
-        RewriteCond "%{HTTP_REFERER}" "rds\.stadlerrail\.ch/" [OR]
-        # 32k requests/day, non-public tracking website, 429 ignored
-        RewriteCond "%{HTTP_REFERER}" "//avl1.teltopak.com.pk/" [OR]
-        # 2026-10-20: 91k requests in 14 hours, mainly zoom >=14, login wall
-        RewriteCond "%{HTTP_REFERER}" "iot\.nrail\.de" [OR]
-        # 67k requests on 2026-09-26 from corporate.* subdomain, login wall; nothing changed on 2026-10-20; +26k/14h from b2b.* subdomain
-        RewriteCond "%{HTTP_REFERER}" "digitrans\.com" [OR]
-        # 28k per 14 hours on 2026-10-20, login wall
-        RewriteCond "%{HTTP_REFERER}" "trainlog\.me" [OR]
-        # 21k per 14 hours on 2026-10-20, login wall
-        RewriteCond "%{HTTP_REFERER}" "opticloud\.io" [OR]
         # 158k requests per 15 hours, scraping
         RewriteCond "%{HTTP_USER_AGENT}" "^Turnout/0\.8\.0 " [OR]
         # 1.5M requests per 20 hours, 20 % of all standard/16 requests in that time, proprietary app, AIish artwork
@@ -238,69 +177,54 @@ apache:
         RewriteCond "%{HTTP_REFERER}" "//zugradar.info/"
         RewriteRule "." "/tile-util/crowded.webp" [PT]
 
+        # 93k requests on 2026-09-26, vr0 since then; 250k in 15 hours on 2026-12-17
+        # Special message for them because they seem to struggle to set up a cache
+        RewriteCond "%{HTTP_REFERER}" "radar\.bdz\.bg"
+        RewriteRule "[50]/[0-9]+[27]\.png" "/tile-util/please-contact.png" [PT,L]
+        RewriteCond "%{HTTP_REFERER}" "radar\.bdz\.bg"
+        RewriteRule "." "/tile-util/crowded.webp" [PT,L]
+
         # Warn pages that they are running into being blocked.
         RewriteCond "%{HTTP_REFERER}" "(holavonat\.is|vonatinfo-production\.up\.railway\.app)" [OR]
         # game, 700k requests per day
         RewriteCond "%{HTTP_USER_AGENT}" "^NIMBYRails" [OR]
         # game?, 600k requests per day
         RewriteCond "%{HTTP_REFERER}" "observingthecity\.ca" [OR]
-        # 93k requests on 2026-09-26
-        RewriteCond "%{HTTP_REFERER}" "radar\.bdz\.bg"
+        # 112k requests in 15 h on 2026-12-17
+        RewriteCond "%{HTTP_REFERER}" "map\.simrail\.app" [OR]
         # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
         RewriteRule "[38]/[0-9]+9\.png" "/tile-util/vr0.png" [PT]
-        # Special message for the operator of pakistanirailway.org who did not understand the message
-        # 91k requests on 2026-09-26, login wall
-        # No improvment as of 2026-10-06; 53k on 2026-10-19
-        RewriteCond "%{HTTP_REFERER}" "pakistanrailway\.org"
-        RewriteRule "^/[0-9]" "/tile-util/crowded.webp" [PT]
-        # 2026-10-20: 29k requets in 14 hours; loads beyond map view
-        RewriteCond "%{HTTP_REFERER}" "zuniz\.com"
-        RewriteRule "[259]/[0-9]+[360]\.png" "/tile-util/crowded.webp" [PT]
-        # Special message for the operator of kozlekedesiklub.hu who "struggle" :-) to set up a cache.
-        RewriteCond "%{HTTP_REFERER}" "kozlekedesiklub\.hu"
-        RewriteRule "/(8/141/89|7/70/44)\.png" "/tile-util/please-contact.png" [PT]
-        RewriteCond "%{HTTP_REFERER}" "kozlekedesiklub\.hu"
-        RewriteRule "[50]/[0-9]+[27]\.png" "/tile-util/please-contact.png" [PT]
-        RewriteCond "%{HTTP_REFERER}" "kozlekedesiklub\.hu"
-        RewriteRule "[38]/[0-9]+[18]\.png" "/tile-util/vr0.png" [PT]
 
-        # Warn https://168railway.com/ that they are running into being blocked.
-        # Their frontend on the login page loads lots of tiles without user
-        # interaction just for a background animation. Contact hidden behind
-        # login form.
-        RewriteCond "%{HTTP_REFERER}" "168railway.com" [OR]
-        RewriteCond "%{HTTP_REFERER}" "trainradar35.com"
-        # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
-        RewriteRule "[38]/[0-9]+[29]\.png$" "/tile-util/vr0-automatic-tile-loading.png" [PT]
+        ## Ban rule for automatic tile loading
+        #RewriteRule "[38]/[0-9]+[29]\.png$" "/tile-util/vr0-automatic-tile-loading.png" [PT]
 
         ## Lacking attribution and high traffic, friendly attribution tile as response
         ## 100k tile requets per day for public realtime tracking of BDZ trains, lacking attribution
         #RewriteCond "%{HTTP_REFERER}" "//radar\.bdz\.bg/"
         #RewriteRule "." "/tile-util/attribution-tile.png" [PT]
 
-        # Requests with invalid URLs (missing style name), 300k requests per day, user-agent is a Samsung TV
-        RewriteCond "%{HTTP_USER_AGENT}" "SMART-TV; Linux; Tizen 4.0"
         # Generic user-agent
         RewriteCond "%{HTTP_USER_AGENT}" "^flutter_map \(unknown\)$" [OR]
+        # Faked referer
+        RewriteCond "%{HTTP_REFERER}" "^$https://www\.instagram\.com/" [OR]
         RewriteRule "^/[0-9]" "/tile-util/black.png" [PT]
 
-        # Embedded, unpatched software
-        RewriteCond "%{HTTP_USER_AGENT}" "^Mozilla/4\.0"
+        # Mozilla/4.0: Embedded, unpatched software
+        # Opera/9: User-agent of a browser more than 10 years old and no referer
+        RewriteCond "%{HTTP_USER_AGENT}" "^(Mozilla/4\.0|Opera/9\.)"
         # Empty user agents
         RewriteCond "%{HTTP_REFERER}" "^$"
         RewriteRule "." "-" [F]
 
-        # User-agent of a browser more than 10 years old and no referer
-        RewriteCond "%{HTTP_USER_AGENT}" "^Opera/9\."
-        # Empty user agents
-        RewriteCond "%{HTTP_REFERER}" "^$"
+        # invalid user-agent because it is not helpful
+        RewriteCond "%{HTTP_USER_AGENT}" "^TAK$"
         RewriteRule "." "-" [F]
 
         # User-agent of a browser and no referer requesting tiles
         RewriteCond "%{HTTP_USER_AGENT}" "Gecko/[0-9.]+ Firefox/[0-9.]+$"
         RewriteCond "%{HTTP_REFERER}" "^$"
         # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
-        RewriteRule "\.png$" "-" [F,L]
+        RewriteRule "[0-9]\.png" "-" [F,L]
 
         # User-agent of a desktop browser and no referer requesting tiles
         # The second alternative (Safari) is quite long because it should not catch Electron applications like objektverzeichnis
