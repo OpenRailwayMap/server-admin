@@ -232,6 +232,8 @@ apache:
         RewriteCond "%{HTTP_REFERER}" "opticloud\.io" [OR]
         # 158k requests per 15 hours, scraping
         RewriteCond "%{HTTP_USER_AGENT}" "^Turnout/0\.8\.0 " [OR]
+        # 1.5M requests per 20 hours, 20 % of all standard/16 requests in that time, proprietary app, AIish artwork
+        RewriteCond "%{HTTP_USER_AGENT}" "com.railgatecheck.app" [OR]
         # SEO website with ads and no meaningful content after a rough review (no HTTP 429 prior to black tile response)
         RewriteCond "%{HTTP_REFERER}" "//zugradar.info/"
         RewriteRule "." "/tile-util/crowded.webp" [PT]
