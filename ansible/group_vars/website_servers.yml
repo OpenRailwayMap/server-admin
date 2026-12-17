@@ -75,6 +75,9 @@ apache:
         <Files ~ "messages.json$">
             Header set Cache-Control "max-age=7200, stale-while-revalidate"
         </Files>
+        <Location "/legend-generator.php">
+            Header set Cache-Control "max-age=3600, stale-while-revalidate"
+        </Location>
 
     api.openrailwaymap.org.conf:
       enabled: yes
