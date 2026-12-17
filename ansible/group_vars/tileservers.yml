@@ -322,5 +322,10 @@ apache:
             # MaxRequestWorkers could be raised up to ServerLimit * ThreadsPerChild (defaults to 16 and 25)
             # For default of ThreadsPerChild, see mods-available/mpm_event.conf
             MaxRequestWorkers 800
-            ServerLimit 26
+            ServerLimit 32
+            # Increasing StartServers from 2 (default) to 12
+            StartServers 12
+            # Increasing MinSpareThreads from 25 (default) to 50 and MaxSpareThreads from 75 to 150
+            MinSpareThreads 50
+            MaxSpareThreads 150
         </IfModule>
