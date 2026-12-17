@@ -56,6 +56,10 @@ ufw:
     russian_slow_scraper:
       from_ip: 95.27.93.166
       to_port: 443
+    # Tile scraping
+    supermanifolds_turnout_v4:
+      from_ip: 209.33.166.73
+      to_port: 443
 
 apache:
   modules:
@@ -163,6 +167,10 @@ apache:
 
         RewriteEngine on
 
+        # Rewrite heavy users' requests on z18+ to HTTP429 image
+        RewriteCond "%{HTTP_REFERER}" "metrosystemgame\.com"
+        RewriteRule "/1[89]/[0-9]+/[0-9]+\.png" "/tile-util/crowded.webp" [PT]
+
         # Lacking attribution and high traffic
         RewriteCond "%{HTTP_USER_AGENT}" "railon.vonatDroid" [OR]
         # 50k to 200k tile requets per day but website is not public (looks like for-charge service)
@@ -222,6 +230,8 @@ apache:
         RewriteCond "%{HTTP_REFERER}" "trainlog\.me" [OR]
         # 21k per 14 hours on 2026-10-20, login wall
         RewriteCond "%{HTTP_REFERER}" "opticloud\.io" [OR]
+        # 158k requests per 15 hours, scraping
+        RewriteCond "%{HTTP_USER_AGENT}" "^Turnout/0\.8\.0 " [OR]
         # SEO website with ads and no meaningful content after a rough review (no HTTP 429 prior to black tile response)
         RewriteCond "%{HTTP_REFERER}" "//zugradar.info/"
         RewriteRule "." "/tile-util/crowded.webp" [PT]
@@ -230,6 +240,8 @@ apache:
         RewriteCond "%{HTTP_REFERER}" "(holavonat\.is|vonatinfo-production\.up\.railway\.app)" [OR]
         # game, 700k requests per day
         RewriteCond "%{HTTP_USER_AGENT}" "^NIMBYRails" [OR]
+        # game?, 600k requests per day
+        RewriteCond "%{HTTP_REFERER}" "observingthecity\.ca" [OR]
         # 93k requests on 2026-09-26
         RewriteCond "%{HTTP_REFERER}" "radar\.bdz\.bg"
         # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
@@ -293,7 +305,7 @@ apache:
         RewriteCond "%{HTTP_USER_AGENT}" "( Edg/[0-9.]+| Chrome/[0-9.]+ (Mobile(/[0-9A-F]+)? )?Safari/[0-9]+\.[0-9]+| AppleWebKit/[0-9.]+ \(KHTML, like Gecko\) Mobile/[0-9E]+( OPX/[0-9.]+)?)$"
         RewriteCond "%{HTTP_REFERER}" "^$"
         # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
-        RewriteRule "\.png$" "-" [F,L]
+        RewriteRule "[0-9]\.png" "-" [F,L]
 
         # generic referer, likely not public accessible
         RewriteCond "%{HTTP_REFERER}" "\[0-9]\.amazonaws\.com/"
