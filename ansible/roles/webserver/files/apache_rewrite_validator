@@ -21,41 +21,61 @@ def log_error(lineno, message, line):
     sys.exit(1)
 
 
+def validate_filecontents(content):
+    # Line -1 is a RewriteCond
+    rewrite_cond = False
+    # Line -1 is a RewriteRule
+    rewrite_rule = False
+    # Line -2 has modifier [OR]
+    last_or = False
+    # Line -1 has modifier [OR]
+    rule_or = False
+    # Current line is the first with either RewriteRule or RewriteCond
+    first = True
+    count = 0
+    for line in content:
+        count += 1
+        stripped = line.strip()
+        lowered = stripped.lower()
+        if lowered.startswith("rewriterule "):
+            if not rewrite_cond:
+                log_error(count, "RewriteRule not preceeded by a RewriteCond", stripped)
+            if rule_or:
+                log_error(count, "RewriteRule preceeded by RewriteCond with modifier [OR]", stripped)
+            rewrite_rule = True
+            rewrite_cond = False
+            last_or = False
+            rule_or = False
+        elif lowered.startswith("rewritecond "):
+            if lowered.endswith(" [or]"):
+                if rewrite_cond and not rule_or:
+                    log_error(count, "RewriteCond with modifier [OR] preceeded by another RewriteCond without modifier [OR]", stripped)
+                last_or = rule_or
+                rule_or = True
+            else:
+                last_or = rule_or
+                rule_or = False
+            first = False
+            rewrite_cond = True
+            rewrite_rule = False
+
+
 def validate(path):
     sys.stderr.write("Validating {}\n".format(path))
-    rewrite_cond = False
-    rewrite_rule = False
-    rule_or = False
-    first = True
-    
-    count = 0
     with open(path, "r") as f:
-        for line in f.readlines():
-            count += 1
-            stripped = line.strip()
-            lowered = stripped.lower()
-            if lowered.startswith("rewriterule "):
-                if not rewrite_cond:
-                    log_error(count, "RewriteRule not preceeded by a RewriteCond", stripped)
-                rewrite_rule = True
-                rewrite_cond = False
-            elif lowered.startswith("rewritecond "):
-#                if not rewrite_rule and not first:
-#                    log_error(count, "RewriteCond not preceeded by a RewriteRule", stripped)
-                if lowered.endswith(" [OR]"):
-                    if first or rewrite_rule:
-                        log_error(count, "RewriteCond with modifier [OR] not preceeded by another RewriteCond", stripped)
-                    rule_or = True
-                elif rewrite_cond and rule_or:
-                    log_error(count, "RewriteCond without modifier [OR] preceeded by another RewriteCond with modifier [OR]", stripped)
-                first = False
-                rewrite_cond = True
-                rewrite_rule = False
+        lines = f.readlines()
+        validate_filecontents(lines)
     sys.stderr.write("{} passed rewrite check\n".format(path))
 
 
 parser = argparse.ArgumentParser(description=description)
+parser.add_argument("-f", "--from-file", action="store_true", help="Read individual Apache configuration file from standard input instead of Ansible configuration dictionary.")
 args = parser.parse_args()
+
+if args.from_file:
+    lines = sys.stdin.readlines()
+    validate_filecontents(lines)
+    sys.exit(0)
 
 # Read config from stdin
 config = json.loads(sys.stdin.read())

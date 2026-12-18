@@ -191,7 +191,7 @@ apache:
         # game?, 600k requests per day
         RewriteCond "%{HTTP_REFERER}" "observingthecity\.ca" [OR]
         # 112k requests in 15 h on 2026-12-17
-        RewriteCond "%{HTTP_REFERER}" "map\.simrail\.app" [OR]
+        RewriteCond "%{HTTP_REFERER}" "map\.simrail\.app"
         # Exclude requests not for tiles. Otherwise /index.html and its assets are forbidden as well.
         RewriteRule "[38]/[0-9]+9\.png" "/tile-util/vr0.png" [PT]
 
@@ -206,7 +206,7 @@ apache:
         # Generic user-agent
         RewriteCond "%{HTTP_USER_AGENT}" "^flutter_map \(unknown\)$" [OR]
         # Faked referer
-        RewriteCond "%{HTTP_REFERER}" "^$https://www\.instagram\.com/" [OR]
+        RewriteCond "%{HTTP_REFERER}" "^$https://www\.instagram\.com/"
         RewriteRule "^/[0-9]" "/tile-util/black.png" [PT]
 
         # Mozilla/4.0: Embedded, unpatched software
@@ -234,11 +234,11 @@ apache:
         RewriteRule "[0-9]\.png" "-" [F,L]
 
         # generic referer, likely not public accessible
-        RewriteCond "%{HTTP_REFERER}" "\[0-9]\.amazonaws\.com/"
+        RewriteCond "%{HTTP_REFERER}" "\[0-9]\.amazonaws\.com/" [OR]
         # Fake referrer (179k/17h from 115.186.151.102)
         RewriteCond "%{HTTP_REFERER}" "google\.com/maps" [OR]
         # Invalid referer
-        RewriteCond "%{HTTP_REFERER}" "appassets.androidplatform.net" [OR]
+        RewriteCond "%{HTTP_REFERER}" "appassets.androidplatform.net"
         RewriteRule "." "-" [F]
 
         # Generic user agents
