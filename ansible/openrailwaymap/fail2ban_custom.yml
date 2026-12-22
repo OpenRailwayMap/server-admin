@@ -12,7 +12,19 @@
     group: root
     content: |
       [Definition]
-      failregex = ^<HOST> .* 429 [0-9]+ "-" "SynxHealthTest"$
+      failregex = ^<HOST> .* 429 [0-9]+ "-?" "SynxHealthTest"$
+  notify:
+    - reload fail2ban
+- name: Add filter for heavy QGIS use
+  when: stat_result.stat.exists
+  copy:
+    dest: '/etc/fail2ban/filter.d/apache-qgis.local'
+    mode: 0644
+    owner: root
+    group: root
+    content: |
+      [Definition]
+      failregex = ^<HOST> .* 200 [0-9]+ "-?" "Mozilla/5.0 QGIS/[0-9]+(/[^/]+)"$
   notify:
     - reload fail2ban
 
@@ -78,6 +90,18 @@
       # Avoid accidential banning of Deutsche Bahn in order to keep email inbox small :-)
       # Avoid accidential banning of Datacamp customers because railmap uses it, too.
       ignoreip = 81.200.197.0/24 185.24.11.19/24 185.93.3.244/24 185.152.64.17/24 79.127.237.132/24 79.127.243.187/24 89.187.165.194/24
+
+      [apache-qgis]
+      enabled = true
+      port = http,https
+      filter = apache-qgis
+      logpath  = %(apache_access_log)s
+      maxretry = 5000
+      banaction = ufw
+      bantime = 4h
+      findtime = 4h
+      # Avoid accidential banning of Deutsche Bahn in order to keep email inbox small :-)
+      ignoreip = 81.200.197.0/24
   notify:
     - reload fail2ban
 
